@@ -129,7 +129,7 @@ class HeadLock(private val ctx: Context, private val cfg: Cfg) {
         duty = (duty + 1) % 100
         return duty < r
     }
-    private fun gap() = if (cfg.tapFire) (TAP + rnd.nextInt(40)).toLong() else PULSE
+    private fun gap(): Long = if (cfg.tapFire) (TAP + rnd.nextInt(40)) else PULSE
     private fun armDelay(now: Long) { nextAllowed = now + 150L + rnd.nextInt(250) }
     private fun chest(now: Long) {
         val (ax, ay) = aim()
@@ -345,8 +345,8 @@ class MacroEngine(private val ctx: Context, private val cfg: Cfg) {
         if (!AimAssistService.ready) return
         AimAssistService.hold(sx(), sy(), 120)
         AimAssistService.tap(cx(), cy(), 40)
-        ui.postDelayed({ AimAssistService.tap(jx(), jy(), 40) }, 90 + rnd.nextInt(11))
-        ui.postDelayed({ AimAssistService.tap(cx(), cy(), 40) }, 180 + rnd.nextInt(11))
+        ui.postDelayed({ AimAssistService.tap(jx(), jy(), 40) }, (90 + rnd.nextInt(11)).toLong())
+        ui.postDelayed({ AimAssistService.tap(cx(), cy(), 40) }, (180 + rnd.nextInt(11)).toLong())
     }
     fun setGhost(on: Boolean) {
         gh?.let { ui.removeCallbacks(it) }; gh = null
@@ -420,7 +420,7 @@ class HealthRegen(private val ctx: Context, private val cfg: Cfg) {
         AimAssistService.hold(cx, cy, 120)
         ui.postDelayed({
             AimAssistService.tap(dm.widthPixels * 0.72f, dm.heightPixels * 0.86f, 40)
-        }, 80L + (System.currentTimeMillis() % 40))
+        }, (80L + (System.currentTimeMillis() % 40)))
     }
     fun stop() { lastRegen = 0L }
 }
@@ -465,8 +465,8 @@ class HavocDouble(private val ctx: Context, private val cfg: Cfg) {
         lastBurst = now
         val cx = dm.widthPixels * 0.87f
         val cy = dm.heightPixels * 0.77f
-        ui.postDelayed({ AimAssistService.tap(cx, cy, 30) }, 20L + rnd.nextInt(15))
-        ui.postDelayed({ AimAssistService.tap(cx, cy, 30) }, 130L + rnd.nextInt(30))
+        ui.postDelayed({ AimAssistService.tap(cx, cy, 30) }, (20 + rnd.nextInt(15)).toLong())
+        ui.postDelayed({ AimAssistService.tap(cx, cy, 30) }, (130 + rnd.nextInt(30)).toLong())
     }
     fun stop() { lastBurst = 0L }
 }
