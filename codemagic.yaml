@@ -1,0 +1,17 @@
+workflows:
+  sam-debug:
+    name: SAM Debug APK
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      java: 17
+    scripts:
+      - name: Wrapper
+        script: |
+          gradle wrapper --gradle-version 8.7 || true
+          chmod +x ./gradlew || true
+      - name: Assemble debug
+        script: |
+          if [ -x ./gradlew ]; then ./gradlew :app:assembleDebug --stacktrace; else gradle :app:assembleDebug --stacktrace; fi
+    artifacts:
+      - app/build/outputs/**/*.apk
