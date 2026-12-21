@@ -11,6 +11,7 @@ class RootBridge(private val cfg: Cfg) {
     private var speedLast = 0f
     fun addr(k: String) = addrs[k] ?: 0L
     fun hasAddrs(): Boolean = addrs.isNotEmpty()
+    fun shell(cmd: String, t: Long = 6000): String = sh.run(cmd, t)
     fun attach(pkg: String): Boolean {
         if (!sh.open()) { ready = false; return false }
         pid = mem.pidOf(pkg)
