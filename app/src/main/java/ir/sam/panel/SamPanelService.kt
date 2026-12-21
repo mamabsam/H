@@ -185,7 +185,7 @@ class SamPanelService : Service(), Panel.Host {
             } else ui.post { espView.clear() }
             if (now - lastGameCheck > 2000L) {
                 lastGameCheck = now
-                if (cfg.autoResolve && cfg.rootOn && root.ready && root.addrs.isEmpty()) {
+                if (cfg.autoResolve && cfg.rootOn && root.ready && !root.hasAddrs()) {
                     Thread { root.resolve() }.start()
                 }
             }
