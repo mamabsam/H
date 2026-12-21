@@ -22,7 +22,6 @@ class AimAssistService : AccessibilityService() {
             flags = AccessibilityServiceInfo.FLAG_DEFAULT
             notificationTimeout = 80
         }
-        i.setCapabilities(AccessibilityServiceInfo.CAPABILITY_CAN_PERFORM_GESTURES)
         try { setServiceInfo(i) } catch (_: Throwable) {}
     }
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {}
