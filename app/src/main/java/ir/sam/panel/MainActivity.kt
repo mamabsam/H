@@ -29,7 +29,8 @@ class MainActivity : AppCompatActivity() {
     private var pend = false
 
     private val proj = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        if (r.resultCode == RESULT_OK && r.data != null) boot(r.resultCode, r.data)
+        val d = r.data
+        if (r.resultCode == RESULT_OK && d != null) boot(r.resultCode, d)
         else { toast(T.s("denied", cfg.lang)); cfg.master = false; refreshBtn() }
     }
 
