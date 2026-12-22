@@ -64,7 +64,10 @@ class MainActivity : AppCompatActivity() {
                 Ui.dp(this@MainActivity, 16f), Ui.dp(this@MainActivity, 22f))
         }
         bigBtn = View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity, 96f), Ui.dp(this@MainActivity, 96f))
+            layoutParams = LinearLayout.LayoutParams(
+                Ui.dp(this@MainActivity, 96f),
+                Ui.dp(this@MainActivity, 96f)
+            )
             background = Ui.round(this@MainActivity, 48f, if (cfg.master) Ui.GREEN else Ui.LINE)
             setOnClickListener { master(!cfg.master) }
         }
@@ -94,7 +97,8 @@ class MainActivity : AppCompatActivity() {
 
         val sv = ScrollView(this)
         sv.addView(root, ScrollView.LayoutParams(
-            ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT
+            ScrollView.LayoutParams.MATCH_PARENT,
+            ScrollView.LayoutParams.WRAP_CONTENT
         ))
         setContentView(sv)
         status()
@@ -112,7 +116,8 @@ class MainActivity : AppCompatActivity() {
             background = Ui.round(this@MainActivity, 10f, if (on) Ui.PINK else Ui.CARD)
             setOnClickListener { tap() }
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { rightMargin = Ui.dp(this@MainActivity, 6f) }
         }
 
