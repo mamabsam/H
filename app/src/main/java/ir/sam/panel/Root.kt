@@ -20,6 +20,7 @@ class RootShell {
     private var proc: Process? = null
     private var out: BufferedReader? = null
     private var inp: BufferedWriter? = null
+
     fun open(): Boolean {
         close()
         return try {
@@ -30,6 +31,7 @@ class RootShell {
             run("id", 2500).contains("uid=0")
         } catch (_: Throwable) { close(); false }
     }
+
     fun run(cmd: String, t: Long = 6000): String {
         val w = inp ?: return ""
         val r = out ?: return ""
@@ -47,18 +49,21 @@ class RootShell {
             sb.toString()
         } catch (_: Throwable) { "" }
     }
+
     fun close() {
         try { inp?.close() } catch (_: Throwable) {}
         try { out?.close() } catch (_: Throwable) {}
         try { proc?.destroy() } catch (_: Throwable) {}
         inp = null; out = null; proc = null
     }
+
     companion object { private const val M = "__E__" }
 }
 
 class Mem(private val sh: RootShell) {
     fun pidOf(pkg: String): Int =
         sh.run("pidof $pkg", 3000).trim().split(Regex("\\s+")).firstOrNull()?.toIntOrNull() ?: 0
+
     fun base(pid: Int, mod: String): Long {
         if (pid <= 0) return 0L
         for (l in sh.run("cat /proc/$pid/maps", 6000).lineSequence()) {
@@ -69,6 +74,7 @@ class Mem(private val sh: RootShell) {
         }
         return 0L
     }
+
     fun read(pid: Int, addr: Long, size: Int): ByteArray {
         if (pid <= 0 || addr <= 0 || size <= 0) return ByteArray(0)
         val head = (addr % B).toInt()
@@ -83,6 +89,7 @@ class Mem(private val sh: RootShell) {
         if (f >= t) return ByteArray(0)
         return bytes.copyOfRange(f, t)
     }
+
     fun write(pid: Int, addr: Long, data: ByteArray): Boolean {
         if (pid <= 0 || addr <= 0 || data.isEmpty()) return false
         val head = (addr % B).toInt()
@@ -97,13 +104,16 @@ class Mem(private val sh: RootShell) {
             "dd of=/proc/$pid/mem bs=$B seek=${b0 / B} conv=notrunc 2>/dev/null", 9000)
         return true
     }
+
     fun readInt(pid: Int, a: Long): Int {
         val b = read(pid, a, 4)
         if (b.size < 4) return 0
         return (b[0].toInt() and 0xFF) or ((b[1].toInt() and 0xFF) shl 8) or
             ((b[2].toInt() and 0xFF) shl 16) or ((b[3].toInt() and 0xFF) shl 24)
     }
+
     fun readFloat(pid: Int, a: Long): Float = Float.fromBits(readInt(pid, a))
+
     fun scan(pid: Int, from: Long, to: Long, pat: IntArray): Long {
         if (pid <= 0 || from <= 0 || to <= from || pat.isEmpty()) return 0L
         val chunk = 256 * 1024
@@ -123,6 +133,7 @@ class Mem(private val sh: RootShell) {
         }
         return 0L
     }
+
     private fun match(h: ByteArray, p: IntArray): Int {
         if (h.size < p.size) return -1
         for (i in 0..(h.size - p.size)) {
@@ -137,6 +148,7 @@ class Mem(private val sh: RootShell) {
         }
         return -1
     }
+
     companion object { const val B = 4096L }
 }
 
@@ -150,6 +162,7 @@ object Signatures {
         Sig("gem_value", "10 27 00 00 00 00 00 00 ?? ?? ?? ?? 00 00 00 00"),
         Sig("coin_value", "40 42 0F 00 00 00 00 00 ?? ?? ?? ?? 00 00 00 00")
     )
+
     fun parse(p: String): IntArray {
         val o = ArrayList<Int>(p.length / 3)
         for (t in p.trim().split(Regex("\\s+"))) o.add(if (t == "??") -1 else t.toInt(16))
@@ -168,9 +181,11 @@ class RootBridge(private val cfg: Cfg) {
     internal val addrs = HashMap<String, Long>()
     private var speedBase = 0f
     private var speedLast = 0f
+
     fun addr(k: String) = addrs[k] ?: 0L
     fun hasAddrs(): Boolean = addrs.isNotEmpty()
     fun shell(cmd: String, t: Long = 6000): String = sh.run(cmd, t)
+
     fun attach(pkg: String): Boolean {
         if (!sh.open()) { ready = false; return false }
         pid = mem.pidOf(pkg)
@@ -178,6 +193,7 @@ class RootBridge(private val cfg: Cfg) {
         ready = mem.base(pid, "libil2cpp.so") != 0L
         return ready
     }
+
     fun resolve(): Int {
         if (!ready) return 0
         addrs.clear()
@@ -186,16 +202,18 @@ class RootBridge(private val cfg: Cfg) {
         for (s in Signatures.all) {
             val p = Signatures.parse(s.pat)
             if (p.isEmpty()) continue
-            val hit = mem.scan(pid, base, base + 0x3000000, p)
+            val hit = mem.scan(pid, base, base + 0x3000000L, p)
             if (hit != 0L) addrs[s.key] = hit
         }
         return addrs.size
     }
+
     fun writeInt(key: String, v: Int): Boolean {
         val a = addrs[key] ?: return false
         if (a == 0L) return false
         return mem.write(pid, a, intBytes(v))
     }
+
     fun applySpeed(mul: Float): Boolean {
         if (!ready) return false
         val a = addr("walk_speed")
@@ -209,24 +227,29 @@ class RootBridge(private val cfg: Cfg) {
         speedLast = want
         return mem.write(pid, a, intBytes(want.toRawBits()))
     }
+
     fun hoverStep(posAddr: Long): Boolean {
         if (!ready || posAddr == 0L) return false
-        val ya = posAddr + 4
+        val ya = posAddr + 4L
         val y = mem.readFloat(pid, ya)
         if (y < -500f || y > 20000f) return false
         return mem.write(pid, ya, intBytes((y + 0.9f).toRawBits()))
     }
+
     fun freeze(on: Boolean) {
         if (pid <= 0) return
         sh.run(if (on) "kill -STOP $pid" else "kill -CONT $pid", 2000)
     }
+
     fun readGamePrefs(pkg: String, name: String): String =
         sh.run("cat /data/data/$pkg/shared_prefs/$name.xml 2>/dev/null", 4000)
+
     fun writeGamePrefs(pkg: String, name: String, key: String, value: String): Boolean {
         val path = "/data/data/$pkg/shared_prefs/$name.xml"
         sh.run("test -f $path && sed -i 's|name=\"$key\" value=\"[^\"]*\"|name=\"$key\" value=\"$value\"|g' $path", 4000)
         return (sh.run("grep -c '$key' $path 2>/dev/null", 3000).trim().toIntOrNull() ?: 0) > 0
     }
+
     fun readGameDatabase(pkg: String, name: String): ByteArray = readB64("/data/data/$pkg/databases/$name")
     fun writeGameDatabase(pkg: String, name: String, data: ByteArray): Boolean =
         writeB64("/data/data/$pkg/databases/$name", data)
@@ -236,6 +259,7 @@ class RootBridge(private val cfg: Cfg) {
     fun readGameFile(pkg: String, path: String): ByteArray = readB64("/data/data/$pkg/$path")
     fun writeGameFile(pkg: String, path: String, data: ByteArray): Boolean =
         writeB64("/data/data/$pkg/$path", data)
+
     private fun readB64(path: String): ByteArray {
         val raw = sh.run("cat $path 2>/dev/null | base64", 8000).filter { !it.isWhitespace() }
         if (raw.isEmpty()) return ByteArray(0)
@@ -250,6 +274,7 @@ class RootBridge(private val cfg: Cfg) {
         (v and 0xFF).toByte(), ((v shr 8) and 0xFF).toByte(),
         ((v shr 16) and 0xFF).toByte(), ((v shr 24) and 0xFF).toByte()
     )
+
     fun detach() {
         freeze(false)
         sh.close()
