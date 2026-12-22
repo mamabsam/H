@@ -63,14 +63,15 @@ class MainActivity : AppCompatActivity() {
             setPadding(Ui.dp(this@MainActivity, 16f), Ui.dp(this@MainActivity, 22f),
                 Ui.dp(this@MainActivity, 16f), Ui.dp(this@MainActivity, 22f))
         }
-        bigBtn = View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                Ui.dp(this@MainActivity, 96f),
-                Ui.dp(this@MainActivity, 96f)
-            )
-            background = Ui.round(this@MainActivity, 48f, if (cfg.master) Ui.GREEN else Ui.LINE)
-            setOnClickListener { master(!cfg.master) }
-        }
+
+        bigBtn = View(this)
+        bigBtn.layoutParams = LinearLayout.LayoutParams(
+            Ui.dp(this@MainActivity, 96f),
+            Ui.dp(this@MainActivity, 96f)
+        )
+        bigBtn.setBackgroundDrawable(Ui.round(this@MainActivity, 48f, if (cfg.master) Ui.GREEN else Ui.LINE))
+        bigBtn.setOnClickListener { master(!cfg.master) }
+
         circleRow.addView(bigBtn)
         val lbl = Ui.label(this, T.s("master", cfg.lang), 12f, "#FFFFFF", true)
         lbl.gravity = Gravity.CENTER
@@ -87,7 +88,7 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(Ui.dp(this@MainActivity, 12f), Ui.dp(this@MainActivity, 8f),
                 Ui.dp(this@MainActivity, 12f), Ui.dp(this@MainActivity, 8f))
-            background = Ui.round(this@MainActivity, 16f, Ui.CARD, Ui.LINE)
+            setBackgroundDrawable(Ui.round(this@MainActivity, 16f, Ui.CARD, Ui.LINE))
         }
         bar.addView(Ui.label(this, T.s("lang", cfg.lang), 10f, Ui.GREY))
         bar.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
@@ -105,7 +106,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshBtn() {
-        bigBtn.background = Ui.round(this, 48f, if (cfg.master) Ui.GREEN else Ui.LINE)
+        bigBtn.setBackgroundDrawable(Ui.round(this, 48f, if (cfg.master) Ui.GREEN else Ui.LINE))
     }
 
     private fun chip(t: String, on: Boolean, tap: () -> Unit): TextView =
@@ -113,7 +114,7 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             setPadding(Ui.dp(this@MainActivity, 14f), Ui.dp(this@MainActivity, 6f),
                 Ui.dp(this@MainActivity, 14f), Ui.dp(this@MainActivity, 6f))
-            background = Ui.round(this@MainActivity, 10f, if (on) Ui.PINK else Ui.CARD)
+            setBackgroundDrawable(Ui.round(this@MainActivity, 10f, if (on) Ui.PINK else Ui.CARD))
             setOnClickListener { tap() }
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
