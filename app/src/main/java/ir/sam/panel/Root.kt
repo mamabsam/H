@@ -207,14 +207,14 @@ class RootBridge(private val cfg: Cfg) {
         val want = speedBase * mul * jitter
         if (abs(want - cur) < 1f) return false
         speedLast = want
-        return mem.write(pid, a, intBytes(Float.floatToIntBits(want)))
+        return mem.write(pid, a, intBytes(want.toRawBits()))
     }
     fun hoverStep(posAddr: Long): Boolean {
         if (!ready || posAddr == 0L) return false
         val ya = posAddr + 4
         val y = mem.readFloat(pid, ya)
         if (y < -500f || y > 20000f) return false
-        return mem.write(pid, ya, intBytes(Float.floatToIntBits(y + 0.9f)))
+        return mem.write(pid, ya, intBytes((y + 0.9f).toRawBits()))
     }
     fun freeze(on: Boolean) {
         if (pid <= 0) return
