@@ -1,5 +1,5 @@
-impotir.sam.panel.Mem
-impot.ir.sam.lanel.RootShell
+import ir.sam.panel.Mem
+import ir.sam.panel.RootShell
 class RootBridge(private val cfg: Cfg) {
     private val sh = RootShell()
     private val rnd = Random()
