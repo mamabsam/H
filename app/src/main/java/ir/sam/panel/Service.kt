@@ -14,6 +14,7 @@ class AimAssistService : AccessibilityService() {
     private val q = ArrayDeque<GestureDescription>()
     private val rnd = Random()
     private var busy = false
+
     override fun onServiceConnected() {
         instance = this
         val i = AccessibilityServiceInfo().apply {
@@ -24,15 +25,18 @@ class AimAssistService : AccessibilityService() {
         }
         try { setServiceInfo(i) } catch (_: Throwable) {}
     }
+
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {}
     override fun onInterrupt() {}
     override fun onDestroy() { if (instance === this) instance = null; super.onDestroy() }
+
     private fun push(g: GestureDescription) {
         main.post {
             if (q.size > 14) q.removeFirst()
             q.addLast(g); pump()
         }
     }
+
     private fun pump() {
         if (busy) return
         val g = q.removeFirstOrNull() ?: return
@@ -44,11 +48,14 @@ class AimAssistService : AccessibilityService() {
             }, main)
         } catch (_: Throwable) { busy = false; main.postDelayed({ pump() }, 20) }
     }
+
     companion object {
         @Volatile var instance: AimAssistService? = null
             private set
         val ready: Boolean get() = instance != null
+
         private fun c(v: Float, lo: Float, hi: Float) = v.coerceIn(lo, hi)
+
         fun swipe(x: Float, y: Float, dx: Float, dy: Float, ms: Long): Boolean {
             val s = instance ?: return false
             val dm = s.resources.displayMetrics
@@ -63,6 +70,7 @@ class AimAssistService : AccessibilityService() {
                 .build())
             return true
         }
+
         fun tap(x: Float, y: Float, ms: Long = 36): Boolean {
             val s = instance ?: return false
             val dx = 0.5f + s.rnd.nextFloat()
@@ -71,6 +79,7 @@ class AimAssistService : AccessibilityService() {
             s.main.postDelayed({ swipe(x, y, dx, dy, ms) }, wait)
             return true
         }
+
         fun hold(x: Float, y: Float, ms: Long): Boolean {
             val s = instance ?: return false
             val dm = s.resources.displayMetrics
