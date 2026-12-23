@@ -20,7 +20,7 @@ class AimAssistService : AccessibilityService() {
         val i = AccessibilityServiceInfo().apply {
             eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
             feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
-            flags = AccessibilityServiceInfo.FLAG_DEFAULT
+            flags = AccessibilityServiceInfo.DEFAULT
             notificationTimeout = 80
         }
         try { setServiceInfo(i) } catch (_: Throwable) {}
