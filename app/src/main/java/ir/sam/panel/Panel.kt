@@ -210,6 +210,7 @@ class Panel(private val ctx: Context, private val cfg: Cfg, private val host: Ho
         body.layoutDirection =
             if (cfg.lang == Lang.FA) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
 
+        // Lang row
         val langRow = Ui.row(ctx)
         langRow.addView(Ui.label(ctx, T.s("lang", cfg.lang), 10f, Ui.GREY))
         langRow.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
@@ -217,6 +218,7 @@ class Panel(private val ctx: Context, private val cfg: Cfg, private val host: Ho
         langRow.addView(chip("EN", cfg.lang == Lang.EN) { host.setLang(Lang.EN) })
         body.addView(langRow)
 
+        // ===== AIM (5 toggle + 1 slider + 1 chips) =====
         body.addView(section("aim"))
         body.addView(toggle("hs", cfg.hs) { cfg.hs = it })
         body.addView(slider("wasted", cfg.wasted, 0, 100) { cfg.wasted = it })
@@ -227,12 +229,14 @@ class Panel(private val ctx: Context, private val cfg: Cfg, private val host: Ho
             cfg.weapon = it
         })
 
+        // ===== SNIPER (3 toggle) =====
         body.addView(Ui.divider(ctx))
         body.addView(section("sniper"))
         body.addView(toggle("sniper_on", cfg.sniperOn) { cfg.sniperOn = it; host.sniperToggle(it) })
         body.addView(toggle("havoc", cfg.havocOn) { cfg.havocOn = it; host.havocToggle(it) })
         body.addView(toggle("recoil", cfg.recoilOn) { cfg.recoilOn = it; host.recoilToggle(it) })
 
+        // ===== VISION (2 toggle + 1 chips) =====
         body.addView(Ui.divider(ctx))
         body.addView(section("vision"))
         body.addView(toggle("esp", cfg.esp) { cfg.esp = it; host.refreshEsp() })
@@ -241,6 +245,7 @@ class Panel(private val ctx: Context, private val cfg: Cfg, private val host: Ho
         })
         body.addView(toggle("dot", cfg.dot) { cfg.dot = it; host.refreshDot() })
 
+        // ===== MOVE (4 toggle + 1 slider + 2 action) =====
         body.addView(Ui.divider(ctx))
         body.addView(section("move"))
         body.addView(toggle("freeze", cfg.freeze) { cfg.freeze = it; host.freeze(it) })
@@ -251,6 +256,7 @@ class Panel(private val ctx: Context, private val cfg: Cfg, private val host: Ho
         body.addView(action("fly_now", Ui.VIOLET) { host.flyNow() })
         body.addView(action("ghost_now", Ui.BLUE) { host.ghostNow() })
 
+        // ===== WALLET (2 toggle + 1 chips + 2 label) =====
         body.addView(Ui.divider(ctx))
         body.addView(section("wallet"))
         body.addView(toggle("gems", cfg.gemsOn) { cfg.gemsOn = it; host.refreshGems() })
@@ -263,6 +269,7 @@ class Panel(private val ctx: Context, private val cfg: Cfg, private val host: Ho
         body.addView(Ui.label(ctx, T.s("gem_high_warn", cfg.lang), 8.5f, Ui.WARN))
         body.addView(toggle("gem_write", cfg.gemWrite) { cfg.gemWrite = it; host.gemWrite(it) })
 
+        // ===== COINS (2 toggle + 1 chips) =====
         body.addView(Ui.divider(ctx))
         body.addView(section("coins"))
         body.addView(toggle("coins", cfg.coinsOn) { cfg.coinsOn = it; host.refreshGems() })
@@ -273,10 +280,13 @@ class Panel(private val ctx: Context, private val cfg: Cfg, private val host: Ho
         })
         body.addView(toggle("coin_write", cfg.coinWrite) { cfg.coinWrite = it; host.coinWrite(it) })
 
+        // ===== HEALTH (1 toggle) =====
         body.addView(Ui.divider(ctx))
         body.addView(section("health"))
         body.addView(toggle("health_on", cfg.healthOn) { cfg.healthOn = it; host.healthToggle(it) })
 
+        // ===== CODES =====
+        body.addView(Ui.divider(ctx))
         body.addView(section("codes"))
         val row = Ui.row(ctx)
         val f = EditText(ctx).apply {
@@ -310,6 +320,7 @@ class Panel(private val ctx: Context, private val cfg: Cfg, private val host: Ho
         }
         body.addView(action("redeem", Ui.GREEN) { host.redeem() })
 
+        // ===== ROOT (4 toggle + 1 action) =====
         body.addView(Ui.divider(ctx))
         body.addView(section("root"))
         body.addView(toggle("root_on", cfg.rootOn) { cfg.rootOn = it; host.rootToggle(it) })
@@ -318,23 +329,28 @@ class Panel(private val ctx: Context, private val cfg: Cfg, private val host: Ho
         body.addView(toggle("speed", cfg.speedOn) { cfg.speedOn = it; host.speed(it) })
         body.addView(toggle("hover", cfg.hoverOn) { cfg.hoverOn = it; host.hover(it) })
 
+        // ===== FPS (2 toggle) =====
         body.addView(Ui.divider(ctx))
         body.addView(section("fps"))
         body.addView(toggle("fps_booster", cfg.fpsBooster) { cfg.fpsBooster = it; host.fpsBoosterToggle(it) })
         body.addView(toggle("fps_counter", cfg.fpsCounter) { cfg.fpsCounter = it; host.fpsCounterToggle(it) })
 
+        // ===== NETWORK =====
         body.addView(Ui.divider(ctx))
         body.addView(section("net_info"))
         for (p in host.netInfo()) infoRow(p.first, p.second)
 
+        // ===== GAME SCAN =====
         body.addView(Ui.divider(ctx))
         body.addView(section("game_scan"))
         for (p in host.gameScan()) infoRow(p.first, p.second)
 
+        // ===== GAME STATE =====
         body.addView(Ui.divider(ctx))
         body.addView(section("game_state"))
         for (p in host.gameState()) infoRow(p.first, p.second)
 
+        // ===== DOCK KEYS =====
         body.addView(Ui.divider(ctx))
         body.addView(section("dock"))
         for (k in Cfg.ALL.split(',')) {
@@ -348,6 +364,7 @@ class Panel(private val ctx: Context, private val cfg: Cfg, private val host: Ho
             body.addView(r)
         }
 
+        // ===== TOOLS (3 action) =====
         body.addView(Ui.divider(ctx))
         body.addView(section("tool"))
         body.addView(action("calib", Ui.BLUE) { host.calibrate() })
