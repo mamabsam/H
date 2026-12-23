@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         if (!::cfg.isInitialized) return
         if (pend && cfg.master) {
-            ui.postDelayed({ go() }, 500)
+            ui.postDelayed({ go() }, 600)
         }
         status()
     }
@@ -198,8 +198,9 @@ class MainActivity : AppCompatActivity() {
     private fun go() {
         if (!pend || !cfg.master) return
 
+        // 1) Overlay
         if (!Settings.canDrawOverlays(this)) {
-            toast("اجازه نمایش روی برنامه‌ها را بدهید")
+            toast("اجازه نمایش روی سایر برنامه‌ها را بدهید")
             startActivity(
                 Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -209,15 +210,17 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        // 2) Accessibility
         if (AimAssistService.instance == null) {
             toast("سرویس SAM را در Accessibility فعال کنید")
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             return
         }
 
+        // 3) File access
         if (Build.VERSION.SDK_INT >= 30) {
             if (!Environment.isExternalStorageManager()) {
-                toast("اجازه دسترسی به فایل‌ها را بدهید")
+                toast("اجازه دسترسی به همه فایل‌ها را بدهید")
                 try {
                     startActivity(
                         Intent(
@@ -226,7 +229,9 @@ class MainActivity : AppCompatActivity() {
                         )
                     )
                 } catch (_: Throwable) {
-                    startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                    startActivity(
+                        Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                    )
                 }
                 return
             }
@@ -245,6 +250,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // 4) Notifications (only Android 13+)
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -256,6 +262,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        // 5) MediaProjection
         pend = false
         val m = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         proj.launch(m.createScreenCaptureIntent())
