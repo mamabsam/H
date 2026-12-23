@@ -168,11 +168,9 @@ class RootBridge(private val cfg: Cfg) {
     internal val addrs = HashMap<String, Long>()
     private var speedBase = 0f
     private var speedLast = 0f
-
     fun addr(k: String) = addrs[k] ?: 0L
     fun hasAddrs(): Boolean = addrs.isNotEmpty()
     fun shell(cmd: String, t: Long = 6000): String = sh.run(cmd, t)
-
     fun attach(pkg: String): Boolean {
         if (!sh.open()) { ready = false; return false }
         pid = mem.pidOf(pkg)
@@ -180,7 +178,6 @@ class RootBridge(private val cfg: Cfg) {
         ready = mem.base(pid, "libil2cpp.so") != 0L
         return ready
     }
-
     fun resolve(): Int {
         if (!ready) return 0
         addrs.clear()
@@ -194,20 +191,18 @@ class RootBridge(private val cfg: Cfg) {
         }
         return addrs.size
     }
-
     fun writeInt(key: String, v: Int): Boolean {
         val a = addrs[key] ?: return false
         if (a == 0L) return false
         return mem.write(pid, a, intBytes(v))
     }
-
     fun applySpeed(mul: Float): Boolean {
         if (!ready) return false
         val a = addr("walk_speed")
         if (a == 0L) return false
         val cur = mem.readFloat(pid, a)
         if (cur < 80f || cur > 1600f) return false
-        val last = speedLast
+        val last: Float = speedLast
         if (speedBase == 0f || last == 0f || abs(cur - last) / last > 0.15f) speedBase = cur
         val jitter = 0.95f + rnd.nextFloat() * 0.10f
         val want = speedBase * mul * jitter
@@ -215,7 +210,6 @@ class RootBridge(private val cfg: Cfg) {
         speedLast = want
         return mem.write(pid, a, intBytes(want.toRawBits()))
     }
-
     fun hoverStep(posAddr: Long): Boolean {
         if (!ready || posAddr == 0L) return false
         val ya = posAddr + 4L
@@ -223,21 +217,17 @@ class RootBridge(private val cfg: Cfg) {
         if (y < -500f || y > 20000f) return false
         return mem.write(pid, ya, intBytes((y + 0.9f).toRawBits()))
     }
-
     fun freeze(on: Boolean) {
         if (pid <= 0) return
         sh.run(if (on) "kill -STOP $pid" else "kill -CONT $pid", 2000)
     }
-
     fun readGamePrefs(pkg: String, name: String): String =
         sh.run("cat /data/data/$pkg/shared_prefs/$name.xml 2>/dev/null", 4000)
-
     fun writeGamePrefs(pkg: String, name: String, key: String, value: String): Boolean {
         val path = "/data/data/$pkg/shared_prefs/$name.xml"
         sh.run("test -f $path && sed -i 's|name=\"$key\" value=\"[^\"]*\"|name=\"$key\" value=\"$value\"|g' $path", 4000)
         return (sh.run("grep -c '$key' $path 2>/dev/null", 3000).trim().toIntOrNull() ?: 0) > 0
     }
-
     fun readGameDatabase(pkg: String, name: String): ByteArray = readB64("/data/data/$pkg/databases/$name")
     fun writeGameDatabase(pkg: String, name: String, data: ByteArray): Boolean =
         writeB64("/data/data/$pkg/databases/$name", data)
@@ -247,7 +237,6 @@ class RootBridge(private val cfg: Cfg) {
     fun readGameFile(pkg: String, path: String): ByteArray = readB64("/data/data/$pkg/$path")
     fun writeGameFile(pkg: String, path: String, data: ByteArray): Boolean =
         writeB64("/data/data/$pkg/$path", data)
-
     private fun readB64(path: String): ByteArray {
         val raw = sh.run("cat $path 2>/dev/null | base64", 8000).filter { !it.isWhitespace() }
         if (raw.isEmpty()) return ByteArray(0)
@@ -262,7 +251,6 @@ class RootBridge(private val cfg: Cfg) {
         (v and 0xFF).toByte(), ((v shr 8) and 0xFF).toByte(),
         ((v shr 16) and 0xFF).toByte(), ((v shr 24) and 0xFF).toByte()
     )
-
     fun detach() {
         freeze(false)
         sh.close()
