@@ -1,5 +1,6 @@
 package ir.sam.panel
 
+import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -17,25 +18,47 @@ import android.widget.TextView
 
 class EspView(ctx: Context) : View(ctx) {
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = 4f; color = Color.argb(120, 255, 45, 90)
+        style = Paint.Style.STROKE
+        strokeWidth = 4f
+        color = Color.argb(120, 255, 45, 90)
     }
     private val bone = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL; color = Color.argb(220, 255, 40, 80)
+        style = Paint.Style.FILL
+        color = Color.argb(220, 255, 40, 80)
     }
     private val headP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL; color = Color.argb(235, 255, 70, 105)
+        style = Paint.Style.FILL
+        color = Color.argb(235, 255, 70, 105)
     }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.argb(200, 255, 90, 120)
+        style = Paint.Style.STROKE
+        strokeWidth = 3f
+        color = Color.argb(200, 255, 90, 120)
     }
     private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(220, 255, 255, 255); textAlign = Paint.Align.CENTER; isFakeBoldText = true
+        color = Color.argb(220, 255, 255, 255)
+        textAlign = Paint.Align.CENTER
+        isFakeBoldText = true
     }
     @Volatile private var blips: List<Blip> = emptyList()
     private val rect = RectF()
-    init { isClickable = false; isFocusable = false }
-    fun submit(l: List<Blip>) { blips = l; postInvalidateOnAnimation() }
-    fun clear() { if (blips.isEmpty()) return; blips = emptyList(); postInvalidateOnAnimation() }
+
+    init {
+        isClickable = false
+        isFocusable = false
+    }
+
+    fun submit(l: List<Blip>) {
+        blips = l
+        postInvalidateOnAnimation()
+    }
+
+    fun clear() {
+        if (blips.isEmpty()) return
+        blips = emptyList()
+        postInvalidateOnAnimation()
+    }
+
     override fun onDraw(c: Canvas) {
         val l = blips
         if (l.isEmpty()) return
@@ -80,14 +103,26 @@ class EspView(ctx: Context) : View(ctx) {
 
 class CrosshairView(ctx: Context) : View(ctx) {
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = 3.5f; color = Color.argb(210, 255, 59, 107)
+        style = Paint.Style.STROKE
+        strokeWidth = 3.5f
+        color = Color.argb(210, 255, 59, 107)
     }
     private val core = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL; color = Color.argb(235, 255, 59, 107)
+        style = Paint.Style.FILL
+        color = Color.argb(235, 255, 59, 107)
     }
     private var r = 22f
-    init { isClickable = false; isFocusable = false }
-    fun setRadius(v: Float) { r = v.coerceIn(12f, 46f); postInvalidateOnAnimation() }
+
+    init {
+        isClickable = false
+        isFocusable = false
+    }
+
+    fun setRadius(v: Float) {
+        r = v.coerceIn(12f, 46f)
+        postInvalidateOnAnimation()
+    }
+
     override fun onDraw(c: Canvas) {
         val x = width / 2f
         val y = height / 2f
@@ -103,6 +138,7 @@ class CrosshairView(ctx: Context) : View(ctx) {
 class GemsOverlay(private val ctx: Context) {
     private var root: View? = null
     private var count: TextView? = null
+
     fun build(): View {
         val pill = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -115,12 +151,15 @@ class GemsOverlay(private val ctx: Context) {
             }
         }
         pill.addView(Ui.label(ctx, "\u25C6", 15f, Ui.PINK))
-        val c = Ui.label(ctx, "", 14f, "#FFFFFF", true).apply { setPadding(Ui.dp(ctx, 5f), 0, 0, 0) }
+        val c = Ui.label(ctx, "", 14f, "#FFFFFF", true).apply {
+            setPadding(Ui.dp(ctx, 5f), 0, 0, 0)
+        }
         pill.addView(c)
         count = c
         root = pill
         return pill
     }
+
     fun set(v: Int) {
         val s = v.toString()
         val sb = StringBuilder()
@@ -130,6 +169,7 @@ class GemsOverlay(private val ctx: Context) {
         }
         count?.text = sb.toString()
     }
+
     fun view(): View? = root
     fun reset() { root = null; count = null }
 }
@@ -145,26 +185,41 @@ class VpnBadge(private val ctx: Context, private val net: NetInfo) {
             ui.postDelayed(this, 3000L)
         }
     }
+
     fun start() {
         if (running) return
         running = true
         ui.post(tick)
     }
+
     fun stop() {
         running = false
         ui.removeCallbacks(tick)
         removeView()
     }
+
     private fun update() {
         val vpn = net.isVpnActive(ctx)
         val proxy = net.isProxyActive(ctx)
-        if (!vpn && !proxy) { removeView(); return }
-        val text = when { vpn && proxy -> "VPN+PROXY"; vpn -> "VPN"; else -> "PROXY" }
-        val color = when { vpn && proxy -> "#FF3B6B"; vpn -> "#00C853"; else -> "#FFB020" }
+        if (!vpn && !proxy) {
+            removeView()
+            return
+        }
+        val text = when {
+            vpn && proxy -> "VPN+PROXY"
+            vpn -> "VPN"
+            else -> "PROXY"
+        }
+        val color = when {
+            vpn && proxy -> "#FF3B6B"
+            vpn -> "#00C853"
+            else -> "#FFB020"
+        }
         val v = view ?: createView()
         v.text = text
         v.setTextColor(Color.parseColor(color))
     }
+
     private fun createView(): TextView {
         val v = TextView(ctx).apply {
             textSize = 9f
@@ -176,19 +231,91 @@ class VpnBadge(private val ctx: Context, private val net: NetInfo) {
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.END
-            x = Ui.dp(ctx, 8f); y = Ui.dp(ctx, 8f)
+            x = Ui.dp(ctx, 8f)
+            y = Ui.dp(ctx, 8f)
         }
-        try { (ctx as? SamPanelService)?.windowManager()?.addView(v, lp) } catch (_: Throwable) {}
+        try {
+            (ctx as? SamPanelService)?.windowManager()?.addView(v, lp)
+        } catch (_: Throwable) {}
         view = v
         return v
     }
+
     private fun removeView() {
         val v = view ?: return
         view = null
-        try { (ctx as? SamPanelService)?.windowManager()?.removeView(v) } catch (_: Throwable) {}
+        try {
+            (ctx as? SamPanelService)?.windowManager()?.removeView(v)
+        } catch (_: Throwable) {}
+    }
+}
+
+class FpsView(private val ctx: Context) {
+    private var root: View? = null
+    private var txt: TextView? = null
+
+    fun build(): View {
+        val v = TextView(ctx).apply {
+            text = "0 FPS"
+            textSize = 11f
+            setTextColor(Color.parseColor("#00C853"))
+            setBackgroundColor(Color.parseColor("#CC000000"))
+            setPadding(Ui.dp(ctx, 8f), Ui.dp(ctx, 4f), Ui.dp(ctx, 8f), Ui.dp(ctx, 4f))
+        }
+        txt = v
+        root = v
+        return v
+    }
+
+    fun set(fps: Int) {
+        txt?.text = "$fps FPS"
+    }
+
+    fun view(): View? = root
+    fun reset() { root = null; txt = null }
+}
+
+class FpsCounter {
+    private var count = 0
+    private var lastTime = 0L
+    private var fps = 0
+
+    fun onFrame(now: Long) {
+        if (lastTime == 0L) {
+            lastTime = now
+            count = 0
+            return
+        }
+        count++
+        if (now - lastTime >= 1000L) {
+            fps = count
+            count = 0
+            lastTime = now
+        }
+    }
+
+    fun current(): Int = fps
+    fun reset() { count = 0; lastTime = 0L; fps = 0 }
+}
+
+class FpsBooster(private val ctx: Context) {
+    fun boost() {
+        try {
+            val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            val pkgs = am.runningAppProcesses ?: return
+            for (p in pkgs) {
+                if (p.processName != ctx.packageName) {
+                    am.killBackgroundProcesses(p.processName)
+                }
+            }
+        } catch (_: Throwable) {}
+        try {
+            ctx.cacheDir.deleteRecursively()
+        } catch (_: Throwable) {}
     }
 }
