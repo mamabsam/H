@@ -59,52 +59,78 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onRequestPermissionsResult(
-        code: Int, permissions: Array<out String>, grantResults: IntArray
+        code: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(code, permissions, grantResults)
         if (code == 2 || code == 3) ui.postDelayed({ go() }, 300)
     }
 
     private fun ui() {
-        val root = LinearLayout(this).apply {
+        val ctx = this
+
+        val root = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor(Ui.BG))
-            setPadding(Ui.dp(this, 22f), Ui.dp(this, 54f), Ui.dp(this, 22f), Ui.dp(this, 18f))
+            setPadding(
+                Ui.dp(ctx, 22f),
+                Ui.dp(ctx, 54f),
+                Ui.dp(ctx, 22f),
+                Ui.dp(ctx, 18f)
+            )
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        root.addView(Ui.label(this, "SAM", 44f, "#FFFFFF", true))
-        root.addView(Ui.label(this, "مدیریت: محمد سام ملکزاده", 13f, Ui.PINK, true))
-        root.addView(Ui.label(this, "نسخه 5.12.3v", 10f, Ui.GREY))
+        root.addView(Ui.label(ctx, "SAM", 44f, "#FFFFFF", true))
+        root.addView(Ui.label(ctx, "مدیریت: محمد سام ملکزاده", 13f, Ui.PINK, true))
+        root.addView(Ui.label(ctx, "نسخه 5.12.3v", 10f, Ui.GREY))
 
-        val circleRow = LinearLayout(this).apply {
+        val circleRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(Ui.dp(this, 16f), Ui.dp(this, 22f), Ui.dp(this, 16f), Ui.dp(this, 22f))
+            setPadding(
+                Ui.dp(ctx, 16f),
+                Ui.dp(ctx, 22f),
+                Ui.dp(ctx, 16f),
+                Ui.dp(ctx, 22f)
+            )
         }
-        bigBtn = View(this)
-        bigBtn.layoutParams = LinearLayout.LayoutParams(Ui.dp(this, 96f), Ui.dp(this, 96f))
-        bigBtn.setBackgroundDrawable(Ui.round(this, 48f, if (cfg.master) Ui.GREEN else Ui.LINE))
+        bigBtn = View(ctx)
+        bigBtn.layoutParams = LinearLayout.LayoutParams(
+            Ui.dp(ctx, 96f),
+            Ui.dp(ctx, 96f)
+        )
+        bigBtn.setBackgroundDrawable(
+            Ui.round(ctx, 48f, if (cfg.master) Ui.GREEN else Ui.LINE)
+        )
         bigBtn.setOnClickListener { master(!cfg.master) }
         circleRow.addView(bigBtn)
-        val lbl = Ui.label(this, "روشن / خاموش", 12f, "#FFFFFF", true)
+
+        val lbl = Ui.label(ctx, "روشن / خاموش", 12f, "#FFFFFF", true)
         lbl.gravity = Gravity.CENTER
-        lbl.setPadding(0, Ui.dp(this, 10f), 0, 0)
+        lbl.setPadding(0, Ui.dp(ctx, 10f), 0, 0)
         circleRow.addView(lbl)
         root.addView(circleRow)
 
-        st = Ui.label(this, "", 10f, Ui.DIM)
+        st = Ui.label(ctx, "", 10f, Ui.DIM)
         root.addView(st)
 
-        val sv = ScrollView(this)
-        sv.addView(root, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
+        val sv = ScrollView(ctx)
+        sv.addView(
+            root,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
         setContentView(sv)
         status()
     }
 
     private fun refreshBtn() {
-        bigBtn.setBackgroundDrawable(Ui.round(this, 48f, if (cfg.master) Ui.GREEN else Ui.LINE))
+        bigBtn.setBackgroundDrawable(
+            Ui.round(this, 48f, if (cfg.master) Ui.GREEN else Ui.LINE)
+        )
     }
 
     private fun master(on: Boolean) {
@@ -125,10 +151,12 @@ class MainActivity : AppCompatActivity() {
 
         if (!Settings.canDrawOverlays(this)) {
             toast("اجازه نمایش روی برنامه‌ها را بدهید")
-            startActivity(Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:$packageName")
-            ))
+            startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName")
+                )
+            )
             return
         }
 
@@ -142,10 +170,12 @@ class MainActivity : AppCompatActivity() {
             if (!Environment.isExternalStorageManager()) {
                 toast("اجازه دسترسی به فایل‌ها را بدهید")
                 try {
-                    startActivity(Intent(
-                        Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                        Uri.parse("package:$packageName")
-                    ))
+                    startActivity(
+                        Intent(
+                            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            Uri.parse("package:$packageName")
+                        )
+                    )
                 } catch (_: Throwable) {
                     startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
                 }
@@ -155,10 +185,12 @@ class MainActivity : AppCompatActivity() {
             if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) !=
                 PackageManager.PERMISSION_GRANTED
             ) {
-                requestPermissions(arrayOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                ), 2)
+                requestPermissions(
+                    arrayOf(
+                        Manifest.permission.READ_EXTERNAL_STORAGE,
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE
+                    ), 2
+                )
                 return
             }
         }
@@ -194,7 +226,10 @@ class MainActivity : AppCompatActivity() {
             try {
                 val i = packageManager.getLaunchIntentForPackage(p)
                 if (i != null) {
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    i.addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    )
                     startActivity(i)
                     ui.postDelayed({ finish() }, 700)
                     return
