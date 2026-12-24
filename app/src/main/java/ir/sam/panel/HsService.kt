@@ -29,6 +29,7 @@ import kotlin.math.abs
 import kotlin.math.max
 
 class HsService : Service() {
+
     private lateinit var wm: WindowManager
     private lateinit var cfg: Cfg
     private var proj: MediaProjection? = null
@@ -46,9 +47,9 @@ class HsService : Service() {
     private var menuBtn: TextView? = null
     private var dockViews: MutableList<TextView> = mutableListOf()
     private var lastFire = 0L
+    private var lastCrouch = 0L
     private var fpsCount = 0
     private var fpsLast = 0L
-    private var fpsCur = 0
     private var lastFrame = 0L
     private var busy = false
 
@@ -93,13 +94,21 @@ class HsService : Service() {
         val r = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 3)
         reader = r
         vd = try {
-            p.createVirtualDisplay("hs", w, h, dm.densityDpi,
-                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, r.surface, null, wk)
+            p.createVirtualDisplay(
+                "hs", w, h, dm.densityDpi,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                r.surface, null, wk
+            )
         } catch (_: Throwable) { null }
         r.setOnImageAvailableListener({ ir ->
             val img = try { ir.acquireLatestImage() } catch (_: Throwable) { null }
                 ?: return@setOnImageAvailableListener
-            try { if (!busy) frame(img) } catch (_: Throwable) {} finally { img.close() }
+            try {
+                if (!busy) frame(img)
+            } catch (_: Throwable) {
+            } finally {
+                img.close()
+            }
         }, wk)
     }
 
@@ -108,13 +117,16 @@ class HsService : Service() {
         val ts = img.timestamp / 1_000_000L
         if (abs(now - ts) > 300) return
 
-        if (fpsLast == 0L) { fpsLast = now; fpsCount = 0 }
+        if (fpsLast == 0L) {
+            fpsLast = now
+            fpsCount = 0
+        }
         fpsCount++
         if (now - fpsLast >= 1000) {
-            fpsCur = fpsCount
+            val cur = fpsCount
             fpsCount = 0
             fpsLast = now
-            ui.post { fpsView?.text = "${fpsCur} FPS" }
+            ui.post { fpsView?.text = "$cur FPS" }
         }
 
         val pl = img.planes[0]
@@ -122,26 +134,21 @@ class HsService : Service() {
         val dm = resources.displayMetrics
         val scale = dm.widthPixels.toFloat() / f.w
 
-        // ESP
         if (cfg.esp) {
-            esp.configure(cfg.espRange, f.w)
             val blips = esp.scan(f, scale)
             ui.post { espView.submit(blips) }
         } else {
             ui.post { espView.clear() }
         }
 
-        // Headshot
         if (cfg.hs && TouchService.ready && now - lastFrame > 60) {
             lastFrame = now
             headshot(f, now, dm, scale)
         }
 
-        // Auto Crouch
-        if (cfg.crouch && TouchService.ready && now - lastFire < 150) {
-            if ((now / 100) % 3 == 0) {
-                TouchService.tap(dm.widthPixels * 0.72f, dm.heightPixels * 0.86f, 30)
-            }
+        if (cfg.crouch && TouchService.ready && now - lastCrouch > 1500) {
+            lastCrouch = now
+            TouchService.tap(dm.widthPixels * 0.72f, dm.heightPixels * 0.86f, 30)
         }
     }
 
@@ -159,7 +166,11 @@ class HsService : Service() {
             while (x <= cx + rx) {
                 if (f.red(x, y)) {
                     val s = f.redCount(x, y, 4)
-                    if (s > bestScore) { bestScore = s; bestX = x; bestY = y }
+                    if (s > bestScore) {
+                        bestScore = s
+                        bestX = x
+                        bestY = y
+                    }
                 }
                 x++
             }
@@ -171,15 +182,23 @@ class HsService : Service() {
         if (abs(dx) < 2f && abs(dy) < 2f) return
         val amp = if (cfg.smooth) 0.7f else 1.0f
         TouchService.swipe(
-            dm.widthPixels * 0.5f, dm.heightPixels * 0.5f,
-            dx * amp, dy * amp, if (cfg.smooth) 65L else 40L
+            dm.widthPixels * 0.5f,
+            dm.heightPixels * 0.5f,
+            dx * amp,
+            dy * amp,
+            if (cfg.smooth) 65L else 40L
         )
         lastFire = now
     }
 
     private fun buildDock() {
         val keys = listOf("freeze", "ghost", "fly", "fly_car")
-        val glyphs = mapOf("freeze" to "F", "ghost" to "G", "fly" to "J", "fly_car" to "C")
+        val glyphs = mapOf(
+            "freeze" to "F",
+            "ghost" to "G",
+            "fly" to "J",
+            "fly_car" to "C"
+        )
         val colors = mapOf(
             "freeze" to "#3A6BFF",
             "ghost" to "#FF3B6B",
@@ -211,7 +230,10 @@ class HsService : Service() {
                 x = Ui.dp(this@HsService, 12f)
                 y = baseY + i * (size + gap)
             }
-            try { wm.addView(tv, lp); dockViews.add(tv) } catch (_: Throwable) {}
+            try {
+                wm.addView(tv, lp)
+                dockViews.add(tv)
+            } catch (_: Throwable) {}
         }
     }
 
@@ -259,11 +281,17 @@ class HsService : Service() {
             x = Ui.dp(this@HsService, 12f)
             y = Ui.dp(this@HsService, 80f)
         }
-        try { wm.addView(tv, lp); menuBtn = tv } catch (_: Throwable) {}
+        try {
+            wm.addView(tv, lp)
+            menuBtn = tv
+        } catch (_: Throwable) {}
     }
 
     private fun showPanel() {
-        if (panelView != null) { hidePanel(); return }
+        if (panelView != null) {
+            hidePanel()
+            return
+        }
         val panel = Panel(this, cfg, actions)
         val v = panel.build()
         val lp = WindowManager.LayoutParams(
@@ -276,7 +304,10 @@ class HsService : Service() {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             y = Ui.dp(this@HsService, 80f)
         }
-        try { wm.addView(v, lp); panelView = v } catch (_: Throwable) {}
+        try {
+            wm.addView(v, lp)
+            panelView = v
+        } catch (_: Throwable) {}
     }
 
     private fun hidePanel() {
@@ -290,15 +321,18 @@ class HsService : Service() {
         if (cfg.esp) {
             if (espView.parent == null) {
                 try {
-                    wm.addView(espView, WindowManager.LayoutParams(
-                        WindowManager.LayoutParams.MATCH_PARENT,
-                        WindowManager.LayoutParams.MATCH_PARENT,
-                        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                        PixelFormat.TRANSLUCENT
-                    ))
+                    wm.addView(
+                        espView,
+                        WindowManager.LayoutParams(
+                            WindowManager.LayoutParams.MATCH_PARENT,
+                            WindowManager.LayoutParams.MATCH_PARENT,
+                            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                            PixelFormat.TRANSLUCENT
+                        )
+                    )
                 } catch (_: Throwable) {}
             }
         } else {
@@ -336,15 +370,20 @@ class HsService : Service() {
                 x = Ui.dp(this@HsService, 12f)
                 y = Ui.dp(this@HsService, 12f)
             }
-            try { wm.addView(v, lp); fpsView = v } catch (_: Throwable) {}
+            try {
+                wm.addView(v, lp)
+                fpsView = v
+            } catch (_: Throwable) {}
         }
     }
 
     private fun release() {
         try { vd?.release() } catch (_: Throwable) {}
         try { reader?.close() } catch (_: Throwable) {}
-        vd = null; reader = null
-        val p = proj; proj = null
+        vd = null
+        reader = null
+        val p = proj
+        proj = null
         try { p?.stop() } catch (_: Throwable) {}
     }
 
@@ -377,14 +416,16 @@ class HsService : Service() {
     }
 
     private val actions = object : Panel.Actions {
-        override fun flyNow() { }
-        override fun ghostNow() { }
-        override fun calibrate() { }
+        override fun flyNow() {}
+        override fun ghostNow() {}
+        override fun calibrate() {}
         override fun boost() {
             try {
                 val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
                 for (p in packageManager.getInstalledPackages(0)) {
-                    if (p.packageName != packageName) am.killBackgroundProcesses(p.packageName)
+                    if (p.packageName != packageName) {
+                        am.killBackgroundProcesses(p.packageName)
+                    }
                 }
             } catch (_: Throwable) {}
         }
