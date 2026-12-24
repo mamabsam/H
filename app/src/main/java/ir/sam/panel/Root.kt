@@ -1,9 +1,14 @@
 package ir.sam.panel
 
 import kotlin.math.abs
-import kotlin.math.max
 
-data class Blip(val x: Float, val y: Float, val w: Float, val h: Float, val weight: Int)
+data class Blip(
+    val x: Float,
+    val y: Float,
+    val w: Float,
+    val h: Float,
+    val weight: Int
+)
 
 class EspEngine {
     private var stamp = IntArray(0)
@@ -23,7 +28,10 @@ class EspEngine {
 
     fun scan(f: Frame, scale: Float): List<Blip> {
         val n = f.w * f.h
-        if (stamp.size != n) { stamp = IntArray(n); gen = 0 }
+        if (stamp.size != n) {
+            stamp = IntArray(n)
+            gen = 0
+        }
         gen++
         val out = ArrayList<Blip>(8)
         val cx = f.w / 2
@@ -51,15 +59,17 @@ class EspEngine {
                         if (a >= 10 && !onCross && bigEnough &&
                             (tag || (shapeOk && solid > 0.28f)) &&
                             bw <= f.w * 0.35f
-                        ) out.add(
-                            Blip(
-                                (r[0] + r[2]) * 0.5f * scale,
-                                (r[1] + r[3]) * 0.5f * scale,
-                                bw * scale,
-                                bh * scale,
-                                a
+                        ) {
+                            out.add(
+                                Blip(
+                                    (r[0] + r[2]) * 0.5f * scale,
+                                    (r[1] + r[3]) * 0.5f * scale,
+                                    bw * scale,
+                                    bh * scale,
+                                    a
+                                )
                             )
-                        )
+                        }
                     }
                 }
                 x += step
@@ -75,7 +85,10 @@ class EspEngine {
         var sp = 0
         stack[sp++] = si
         stamp[si] = gen
-        var minX = sx; var maxX = sx; var minY = sy; var maxY = sy
+        var minX = sx
+        var maxX = sx
+        var minY = sy
+        var maxY = sy
         var a = 0
         while (sp > 0) {
             val cur = stack[--sp]
