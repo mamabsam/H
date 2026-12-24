@@ -38,7 +38,7 @@ class MainActivity : AppCompatActivity() {
         if (r.resultCode == RESULT_OK && d != null) {
             boot(r.resultCode, d)
         } else {
-            toast(T.s("denied", cfg.lang))
+            toast("اجازه داده نشد")
             cfg.master = false
             pend = false
             refreshBtn()
@@ -49,76 +49,44 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         cfg = Cfg(this)
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(
-                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                3
-            )
-        }
         ui()
     }
 
     override fun onResume() {
         super.onResume()
-        if (!::cfg.isInitialized) return
-        if (pend && cfg.master) {
-            ui.postDelayed({ go() }, 600)
-        }
+        if (pend && cfg.master) ui.postDelayed({ go() }, 500)
         status()
     }
 
     override fun onRequestPermissionsResult(
-        code: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
+        code: Int, permissions: Array<out String>, grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(code, permissions, grantResults)
-        if (code == 2 || code == 3) {
-            ui.postDelayed({ go() }, 300)
-        }
+        if (code == 2 || code == 3) ui.postDelayed({ go() }, 300)
     }
 
     private fun ui() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor(Ui.BG))
-            setPadding(
-                Ui.dp(this@MainActivity, 22f),
-                Ui.dp(this@MainActivity, 54f),
-                Ui.dp(this@MainActivity, 22f),
-                Ui.dp(this@MainActivity, 18f)
-            )
+            setPadding(Ui.dp(this, 22f), Ui.dp(this, 54f), Ui.dp(this, 22f), Ui.dp(this, 18f))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         root.addView(Ui.label(this, "SAM", 44f, "#FFFFFF", true))
-        root.addView(Ui.label(this, T.s("author", cfg.lang), 13f, Ui.PINK, true))
-        root.addView(Ui.label(this, T.s("ver", cfg.lang), 10f, Ui.GREY))
+        root.addView(Ui.label(this, "مدیریت: محمد سام ملکزاده", 13f, Ui.PINK, true))
+        root.addView(Ui.label(this, "نسخه 5.12.3v", 10f, Ui.GREY))
 
         val circleRow = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(
-                Ui.dp(this@MainActivity, 16f),
-                Ui.dp(this@MainActivity, 22f),
-                Ui.dp(this@MainActivity, 16f),
-                Ui.dp(this@MainActivity, 22f)
-            )
+            setPadding(Ui.dp(this, 16f), Ui.dp(this, 22f), Ui.dp(this, 16f), Ui.dp(this, 22f))
         }
         bigBtn = View(this)
-        bigBtn.layoutParams = LinearLayout.LayoutParams(
-            Ui.dp(this@MainActivity, 96f),
-            Ui.dp(this@MainActivity, 96f)
-        )
-        bigBtn.setBackgroundDrawable(
-            Ui.round(this, 48f, if (cfg.master) Ui.GREEN else Ui.LINE)
-        )
+        bigBtn.layoutParams = LinearLayout.LayoutParams(Ui.dp(this, 96f), Ui.dp(this, 96f))
+        bigBtn.setBackgroundDrawable(Ui.round(this, 48f, if (cfg.master) Ui.GREEN else Ui.LINE))
         bigBtn.setOnClickListener { master(!cfg.master) }
         circleRow.addView(bigBtn)
-
-        val lbl = Ui.label(this, T.s("master", cfg.lang), 12f, "#FFFFFF", true)
+        val lbl = Ui.label(this, "روشن / خاموش", 12f, "#FFFFFF", true)
         lbl.gravity = Gravity.CENTER
         lbl.setPadding(0, Ui.dp(this, 10f), 0, 0)
         circleRow.addView(lbl)
@@ -126,69 +94,26 @@ class MainActivity : AppCompatActivity() {
 
         st = Ui.label(this, "", 10f, Ui.DIM)
         root.addView(st)
-        root.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
-
-        val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(
-                Ui.dp(this@MainActivity, 12f),
-                Ui.dp(this@MainActivity, 8f),
-                Ui.dp(this@MainActivity, 12f),
-                Ui.dp(this@MainActivity, 8f)
-            )
-            setBackgroundDrawable(
-                Ui.round(this@MainActivity, 16f, Ui.CARD, Ui.LINE)
-            )
-        }
-        bar.addView(Ui.label(this, T.s("lang", cfg.lang), 10f, Ui.GREY))
-        bar.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        bar.addView(chip("فارسی", cfg.lang == Lang.FA) { cfg.lang = Lang.FA; ui() })
-        bar.addView(chip("EN", cfg.lang == Lang.EN) { cfg.lang = Lang.EN; ui() })
-        root.addView(bar)
 
         val sv = ScrollView(this)
         sv.addView(root, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
         setContentView(sv)
         status()
     }
 
     private fun refreshBtn() {
-        if (!::bigBtn.isInitialized) return
-        bigBtn.setBackgroundDrawable(
-            Ui.round(this, 48f, if (cfg.master) Ui.GREEN else Ui.LINE)
-        )
+        bigBtn.setBackgroundDrawable(Ui.round(this, 48f, if (cfg.master) Ui.GREEN else Ui.LINE))
     }
-
-    private fun chip(t: String, on: Boolean, tap: () -> Unit): TextView =
-        Ui.label(this, t, 11f, "#FFFFFF").apply {
-            gravity = Gravity.CENTER
-            setPadding(
-                Ui.dp(this@MainActivity, 14f),
-                Ui.dp(this@MainActivity, 6f),
-                Ui.dp(this@MainActivity, 14f),
-                Ui.dp(this@MainActivity, 6f)
-            )
-            setBackgroundDrawable(
-                Ui.round(this@MainActivity, 10f, if (on) Ui.PINK else Ui.CARD)
-            )
-            setOnClickListener { tap() }
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { rightMargin = Ui.dp(this@MainActivity, 6f) }
-        }
 
     private fun master(on: Boolean) {
         cfg.master = on
         refreshBtn()
         if (!on) {
             pend = false
-            stopService(Intent(this, SamPanelService::class.java))
-            st.text = T.s("off", cfg.lang)
+            stopService(Intent(this, HsService::class.java))
+            st.text = "خاموش"
             return
         }
         pend = true
@@ -198,40 +123,31 @@ class MainActivity : AppCompatActivity() {
     private fun go() {
         if (!pend || !cfg.master) return
 
-        // 1) Overlay
         if (!Settings.canDrawOverlays(this)) {
-            toast("اجازه نمایش روی سایر برنامه‌ها را بدهید")
-            startActivity(
-                Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:$packageName")
-                )
-            )
+            toast("اجازه نمایش روی برنامه‌ها را بدهید")
+            startActivity(Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:$packageName")
+            ))
             return
         }
 
-        // 2) Accessibility
-        if (AimAssistService.instance == null) {
+        if (TouchService.instance == null) {
             toast("سرویس SAM را در Accessibility فعال کنید")
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             return
         }
 
-        // 3) File access
         if (Build.VERSION.SDK_INT >= 30) {
             if (!Environment.isExternalStorageManager()) {
-                toast("اجازه دسترسی به همه فایل‌ها را بدهید")
+                toast("اجازه دسترسی به فایل‌ها را بدهید")
                 try {
-                    startActivity(
-                        Intent(
-                            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                            Uri.parse("package:$packageName")
-                        )
-                    )
+                    startActivity(Intent(
+                        Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                        Uri.parse("package:$packageName")
+                    ))
                 } catch (_: Throwable) {
-                    startActivity(
-                        Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-                    )
+                    startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
                 }
                 return
             }
@@ -239,30 +155,22 @@ class MainActivity : AppCompatActivity() {
             if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) !=
                 PackageManager.PERMISSION_GRANTED
             ) {
-                requestPermissions(
-                    arrayOf(
-                        Manifest.permission.READ_EXTERNAL_STORAGE,
-                        Manifest.permission.WRITE_EXTERNAL_STORAGE
-                    ),
-                    2
-                )
+                requestPermissions(arrayOf(
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                ), 2)
                 return
             }
         }
 
-        // 4) Notifications (only Android 13+)
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            requestPermissions(
-                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                3
-            )
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 3)
             return
         }
 
-        // 5) MediaProjection
         pend = false
         val m = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         proj.launch(m.createScreenCaptureIntent())
@@ -271,13 +179,13 @@ class MainActivity : AppCompatActivity() {
     private fun boot(code: Int, data: Intent) {
         ContextCompat.startForegroundService(
             this,
-            Intent(this, SamPanelService::class.java).apply {
+            Intent(this, HsService::class.java).apply {
                 putExtra("code", code)
                 putExtra("data", data)
             }
         )
-        toast(T.s("svc_on", cfg.lang))
-        st.text = T.s("launching", cfg.lang)
+        toast("SAM فعال شد")
+        st.text = "ورود به بازی…"
         ui.postDelayed({ launchGame() }, 1000)
     }
 
@@ -286,40 +194,28 @@ class MainActivity : AppCompatActivity() {
             try {
                 val i = packageManager.getLaunchIntentForPackage(p)
                 if (i != null) {
-                    i.addFlags(
-                        Intent.FLAG_ACTIVITY_NEW_TASK or
-                            Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    )
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                     startActivity(i)
                     ui.postDelayed({ finish() }, 700)
                     return
                 }
             } catch (_: Throwable) {}
         }
-        try {
-            startActivity(
-                Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("market://details?id=com.dts.freefireth")
-                )
-            )
-        } catch (_: Throwable) {
-            toast("Free Fire نصب نیست")
-        }
+        toast("Free Fire نصب نیست")
     }
 
     private fun status() {
         if (!::st.isInitialized) return
         st.text = when {
-            !cfg.master -> T.s("ready", cfg.lang)
+            !cfg.master -> "آماده"
             !Settings.canDrawOverlays(this) -> "مرحله ۱: اجازه نمایش"
-            AimAssistService.instance == null -> "مرحله ۲: Accessibility"
+            TouchService.instance == null -> "مرحله ۲: Accessibility"
             Build.VERSION.SDK_INT >= 30 &&
                 !Environment.isExternalStorageManager() -> "مرحله ۳: دسترسی فایل"
             Build.VERSION.SDK_INT >= 33 &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
                 PackageManager.PERMISSION_GRANTED -> "مرحله ۴: اعلان‌ها"
-            else -> T.s("on", cfg.lang)
+            else -> "فعال"
         }
     }
 
